@@ -1,6 +1,6 @@
 'use strict';
 
-/** Grand Visions — films, showreel player and the blockout/finished wipe. */
+/** Grand Visions — highlights, library, player and the blockout/finished wipe. */
 (function () {
   const data = window.PORTFOLIO_DATA;
   if (!data) return;
@@ -8,6 +8,7 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hoverCapable = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const saveData = Boolean(navigator.connection && navigator.connection.saveData);
   const autoplayAllowed = !reducedMotion && !saveData;
 
@@ -18,83 +19,152 @@
     const total = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0;
     return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
   };
+  const toSeconds = (length) => length.split(':').reduce((sum, part) => sum * 60 + Number(part), 0);
   const play = (video) => {
     const result = video.play();
     return result ? result.catch(() => {}) : Promise.resolve();
   };
   const playIcon = '<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0l12 7-12 7z"/></svg>';
 
-  /* ---------- Films ---------- */
-  function filmSection(film, index) {
-    const classes = ['film', film.light && 'is-light', index % 2 === 1 && 'is-flipped'].filter(Boolean).join(' ');
-    const meta = [film.genre, film.length, film.model && `made with ${film.model}`].filter(Boolean).join(', ');
-    const quote = film.quote.length
-      ? `<blockquote>${film.quote.map((line) => `<p>${esc(line)}</p>`).join('')}</blockquote>`
+  const works = data.works;
+  const byId = Object.fromEntries(works.map((work) => [work.id, work]));
+  const highlightIds = data.highlights;
+  const categoryLabel = Object.fromEntries(data.categories.map((c) => [c.key, c.label]));
+
+  // Library order: the highlights first, then everything else in the order of the data file.
+  const libraryOrder = [...highlightIds.map((id) => byId[id]), ...works.filter((w) => !highlightIds.includes(w.id))];
+
+  /* ---------- Showreel strip under the hero ---------- */
+  const reelSeconds = highlightIds.reduce((sum, id) => sum + toSeconds(byId[id].length), 0);
+  $$('[data-reel-total]').forEach((node) => { node.textContent = clock(reelSeconds); });
+
+  $('#reel-list').innerHTML = highlightIds.map((id, index) => {
+    const work = byId[id];
+    return `
+      <li>
+        <button type="button" data-play-showreel="${index}" aria-label="Play the showreel from ${esc(work.title)}">
+          <span class="reel-img"><img src="${esc(work.poster)}" alt="" loading="lazy"></span>
+          <span class="reel-meta"><b>0${index + 1}</b><span>${esc(work.title)}</span><time>${esc(work.length)}</time></span>
+        </button>
+      </li>`;
+  }).join('');
+
+  /* ---------- Highlight sections ---------- */
+  function highlightSection(work, index) {
+    const classes = ['film', work.light && 'is-light', index % 2 === 1 && 'is-flipped'].filter(Boolean).join(' ');
+    const meta = [work.genre, work.length, work.model && `made with ${work.model}`].filter(Boolean).join(', ');
+    const quote = work.quote && work.quote.length
+      ? `<blockquote>${work.quote.map((line) => `<p>${esc(line)}</p>`).join('')}</blockquote>`
       : '';
-    const aside = film.aside
-      ? `<p class="film-aside">${esc(film.aside)} <a href="${esc(film.asideUrl)}" target="_blank" rel="noopener noreferrer">See the post</a></p>`
+    const aside = work.aside
+      ? `<p class="film-aside">${esc(work.aside)} <a href="${esc(work.asideUrl)}" target="_blank" rel="noopener noreferrer">See the post</a></p>`
       : '';
 
     return `
-      <article class="${classes}" id="${esc(film.id)}" style="--field:${esc(film.field)}">
+      <article class="${classes}" id="${esc(work.id)}" style="--field:${esc(work.field)}">
         <header class="film-head">
-          <h2>${esc(film.title)}</h2>
+          <h2><span class="film-no">0${index + 1}</span>${esc(work.title)}</h2>
           <p class="film-meta">${esc(meta)}</p>
         </header>
         <div class="film-grid">
-          <button type="button" class="film-frame" data-play-film="${esc(film.id)}" aria-label="Watch ${esc(film.title)} with sound">
-            <img src="${esc(film.poster)}" alt="Still from ${esc(film.title)}" loading="lazy">
-            <video muted loop playsinline preload="none" data-src="${esc(film.video)}" aria-hidden="true" tabindex="-1"></video>
+          <button type="button" class="film-frame" data-play-work="${esc(work.id)}" data-lineup="highlights" aria-label="Watch ${esc(work.title)} with sound">
+            <img src="${esc(work.poster)}" alt="Still from ${esc(work.title)}" loading="lazy">
+            <video muted loop playsinline preload="none" data-src="${esc(work.preview)}" aria-hidden="true" tabindex="-1"></video>
           </button>
           <div class="film-side">
-            <p class="film-logline">${esc(film.logline)}</p>
+            <p class="film-logline">${esc(work.logline)}</p>
             ${quote}
-            <p class="film-direction">${esc(film.craft)}</p>
+            <p class="film-direction">${esc(work.craft || '')}</p>
             ${aside}
-            <button type="button" class="film-watch" data-play-film="${esc(film.id)}">${playIcon} Watch with sound</button>
+            <button type="button" class="film-watch" data-play-work="${esc(work.id)}" data-lineup="highlights">${playIcon} Watch with sound</button>
           </div>
         </div>
       </article>`;
   }
+  $('#highlights').innerHTML = highlightIds.map((id, i) => highlightSection(byId[id], i)).join('');
 
-  $('#films').innerHTML = data.films.map(filmSection).join('');
+  /* ---------- Library ---------- */
+  const counts = Object.fromEntries(data.categories.map((c) => [c.key, works.filter((w) => w.category === c.key).length]));
+  const filters = [{ key: 'all', label: 'All', count: works.length }, ...data.categories.map((c) => ({ key: c.key, label: c.label, count: counts[c.key] }))];
 
-  $('#chapter-list').innerHTML = data.showreel.chapters.map((chapter) => `
-    <li>
-      <button type="button" data-play-reel="${chapter.seconds}" aria-label="Play the showreel from ${esc(chapter.label)}, ${chapter.time}">
-        <img src="${esc(chapter.poster)}" alt="" loading="lazy">
-        <span>${esc(chapter.label)} <time>${chapter.time}</time></span>
-      </button>
-    </li>`).join('');
+  $('#filters').innerHTML = filters.map((f, i) => `
+    <button type="button" role="tab" aria-selected="${i === 0}" data-filter="${f.key}">${esc(f.label)}<sup>${f.count}</sup></button>`).join('');
 
-  /* ---------- Silent autoplay for whatever is on screen ---------- */
+  $('#library-grid').innerHTML = libraryOrder.map((work, index) => {
+    const isHighlight = highlightIds.includes(work.id);
+    return `
+      <article class="tile${work.vertical ? ' is-vertical' : ''}" data-id="${esc(work.id)}" data-cat="${esc(work.category)}">
+        <button type="button" class="tile-frame" data-play-work="${esc(work.id)}" data-lineup="library" aria-label="Watch ${esc(work.title)}">
+          ${work.vertical ? `<img class="tile-backdrop" src="${esc(work.poster)}" alt="" aria-hidden="true" loading="lazy">` : ''}
+          <img class="tile-poster" src="${esc(work.poster)}" alt="Still from ${esc(work.title)}" loading="lazy">
+          <video muted loop playsinline preload="none" data-src="${esc(work.preview)}" aria-hidden="true" tabindex="-1"></video>
+        </button>
+        <div class="tile-meta">
+          <span class="tile-no">${String(index + 1).padStart(2, '0')}</span>
+          <h3>${esc(work.title)}</h3>
+          <time>${esc(work.length)}</time>
+        </div>
+        <p class="tile-tags">${esc(categoryLabel[work.category])}, ${esc(work.genre)}${isHighlight ? ' <span class="tile-flag">Highlight</span>' : ''}</p>
+      </article>`;
+  }).join('');
+
+  const tiles = $$('.tile');
+  let activeFilter = 'all';
+
+  function applyFilter(key) {
+    activeFilter = key;
+    $$('#filters button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.filter === key)));
+    let shown = 0;
+    tiles.forEach((tile) => {
+      const match = key === 'all' || tile.dataset.cat === key;
+      tile.hidden = !match;
+      if (match) shown += 1;
+      else stopPreview($('.tile-frame', tile));
+    });
+    $('#library-count').textContent = key === 'all' ? `${shown} pieces` : `${shown} of ${works.length} pieces`;
+  }
+
+  $('#filters').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-filter]');
+    if (button) applyFilter(button.dataset.filter);
+  });
+
+  /* ---------- Silent previews ---------- */
   const player = $('#player');
   const heroVideo = $('#hero-video');
   const heroPause = $('#hero-pause');
   let heroWanted = autoplayAllowed;
   const onScreen = new Set();
 
+  function startPreview(frame) {
+    const video = $('video', frame);
+    if (!video.src) video.src = video.dataset.src;
+    play(video);
+  }
+  function stopPreview(frame) {
+    const video = $('video', frame);
+    video.pause();
+    frame.classList.remove('is-playing');
+  }
+  $$('.film-frame video, .tile-frame video').forEach((video) => {
+    video.addEventListener('playing', () => video.parentElement.classList.add('is-playing'));
+  });
+
+  // Highlight frames always follow the scroll. Library tiles do on touch screens, and follow the pointer elsewhere.
+  const scrollFrames = $$('.film-frame').concat(hoverCapable ? [] : $$('.tile-frame'));
+
   function syncLoops() {
     const blocked = player.open || document.hidden;
-
     if (!blocked && heroWanted && onScreen.has(heroVideo)) play(heroVideo);
     else heroVideo.pause();
     heroPause.textContent = heroWanted ? 'Pause the loop' : 'Play the loop';
 
-    $$('.film-frame').forEach((frame) => {
-      const video = $('video', frame);
-      if (!blocked && autoplayAllowed && onScreen.has(frame)) {
-        if (!video.src) video.src = video.dataset.src;
-        play(video);
-      } else {
-        video.pause();
-      }
+    scrollFrames.forEach((frame) => {
+      if (!blocked && autoplayAllowed && onScreen.has(frame)) startPreview(frame);
+      else stopPreview(frame);
     });
+    if (blocked) $$('.tile-frame').forEach(stopPreview);
   }
-
-  $$('.film-frame video').forEach((video) => {
-    video.addEventListener('playing', () => video.parentElement.classList.add('is-playing'));
-  });
 
   const loopObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
@@ -105,13 +175,23 @@
   }, { threshold: [0, 0.5] });
 
   loopObserver.observe(heroVideo);
-  $$('.film-frame').forEach((frame) => loopObserver.observe(frame));
+  scrollFrames.forEach((frame) => loopObserver.observe(frame));
   document.addEventListener('visibilitychange', syncLoops);
+
+  if (hoverCapable && autoplayAllowed) {
+    $$('.tile-frame').forEach((frame) => {
+      frame.addEventListener('mouseenter', () => startPreview(frame));
+      frame.addEventListener('mouseleave', () => stopPreview(frame));
+      frame.addEventListener('focus', () => startPreview(frame));
+      frame.addEventListener('blur', () => stopPreview(frame));
+    });
+  }
 
   heroPause.addEventListener('click', () => {
     heroWanted = !heroWanted;
     syncLoops();
   });
+  applyFilter('all');
   syncLoops();
 
   /* ---------- Camera control wipe ---------- */
@@ -259,42 +339,51 @@
   /* ---------- Player ---------- */
   const playerVideo = $('#player-video');
   const playerChapters = $('#player-chapters');
-  const lineup = [{ id: 'reel', title: 'Showreel' }, ...data.films];
+  let lineup = [];
+  let lineupName = '';
+  let autoNext = false;
   let position = 0;
   let opener = null;
 
-  playerChapters.innerHTML = data.showreel.chapters
-    .map((c) => `<button type="button" data-seek="${c.seconds}">${c.time} ${esc(c.label)}</button>`)
-    .join('');
-
   function show(index, startAt = 0) {
     position = (index + lineup.length) % lineup.length;
-    const isReel = position === 0;
-    const item = isReel ? data.showreel : lineup[position];
-    const meta = isReel ? item.meta : [item.genre, item.length, item.model].filter(Boolean).join(', ');
+    const work = byId[lineup[position]];
+    const meta = [work.genre, work.length, work.model].filter(Boolean).join(', ');
+    const set = (selector, text) => {
+      const node = $(selector);
+      node.textContent = text || '';
+      node.hidden = !text;
+    };
 
-    $('#player-count').textContent = `${position + 1} of ${lineup.length}`;
-    $('#player-title').textContent = item.title;
-    $('#player-meta').textContent = meta;
-    $('#player-desc').textContent = isReel ? item.description : item.logline;
-    $('#player-craft').textContent = item.craft;
-    $('#player-audio').textContent = item.audio;
-    playerChapters.hidden = !isReel;
+    $('#player-count').textContent = `${position + 1} of ${lineup.length}${lineupName ? `, ${lineupName}` : ''}`;
+    $('#player-title').textContent = work.title;
+    set('#player-meta', meta);
+    set('#player-desc', work.logline);
+    set('#player-craft', work.craft);
+    set('#player-audio', work.audio);
 
-    const neighbours = [['#player-prev', position - 1], ['#player-next', position + 1]];
-    neighbours.forEach(([selector, i]) => {
-      $(`${selector} strong`).textContent = lineup[(i + lineup.length) % lineup.length].title;
+    playerChapters.hidden = !work.chapters;
+    playerChapters.innerHTML = (work.chapters || [])
+      .map((c) => `<button type="button" data-seek="${c.seconds}">${c.time} ${esc(c.label)}</button>`)
+      .join('');
+
+    [['#player-prev', position - 1], ['#player-next', position + 1]].forEach(([selector, i]) => {
+      $(`${selector} strong`).textContent = byId[lineup[(i + lineup.length) % lineup.length]].title;
     });
+    $('#player-prev').hidden = $('#player-next').hidden = lineup.length < 2;
 
     playerVideo.pause();
-    playerVideo.poster = item.poster;
+    playerVideo.poster = work.poster;
     playerVideo.muted = false;
     // The media fragment starts chapter links at the right second without a seek race.
-    playerVideo.src = startAt ? `${item.video}#t=${startAt}` : item.video;
+    playerVideo.src = startAt ? `${work.video}#t=${startAt}` : work.video;
     play(playerVideo);
   }
 
-  function openPlayer(index, startAt) {
+  function openPlayer(ids, index, options = {}) {
+    lineup = ids;
+    lineupName = options.name || '';
+    autoNext = Boolean(options.autoNext);
     if (!player.open) {
       opener = document.activeElement;
       player.showModal();
@@ -302,11 +391,12 @@
       syncLoops();
       syncStage();
     }
-    show(index, startAt);
+    show(index, options.startAt || 0);
     player.scrollTop = 0;
   }
 
   player.addEventListener('close', () => {
+    if (player.open) return; // reopened before this event ran
     playerVideo.pause();
     playerVideo.removeAttribute('src');
     playerVideo.load();
@@ -316,10 +406,15 @@
     syncStage();
   });
 
+  playerVideo.addEventListener('ended', () => {
+    if (autoNext && position < lineup.length - 1) show(position + 1);
+  });
+
   playerVideo.addEventListener('timeupdate', () => {
     if (playerChapters.hidden) return;
+    const chapters = byId[lineup[position]].chapters || [];
     const now = playerVideo.currentTime + 0.5;
-    const passed = data.showreel.chapters.filter((c) => c.seconds <= now).pop();
+    const passed = chapters.filter((c) => c.seconds <= now).pop();
     $$('button', playerChapters).forEach((button) => {
       button.setAttribute('aria-current', String(Boolean(passed) && Number(button.dataset.seek) === passed.seconds));
     });
@@ -349,28 +444,36 @@
       event.preventDefault();
       if (playerVideo.paused) play(playerVideo);
       else playerVideo.pause();
-    } else if (event.key === 'ArrowLeft' && event.target !== playerVideo) {
+    } else if (event.key === 'ArrowLeft' && event.target !== playerVideo && lineup.length > 1) {
       event.preventDefault();
       show(position - 1);
-    } else if (event.key === 'ArrowRight' && event.target !== playerVideo) {
+    } else if (event.key === 'ArrowRight' && event.target !== playerVideo && lineup.length > 1) {
       event.preventDefault();
       show(position + 1);
     }
   });
 
   document.addEventListener('click', (event) => {
-    const reel = event.target.closest('[data-play-reel]');
+    const reel = event.target.closest('[data-play-showreel]');
     if (reel) {
-      openPlayer(0, Number(reel.dataset.playReel) || 0);
+      openPlayer(highlightIds, Number(reel.dataset.playShowreel) || 0, { name: 'Showreel', autoNext: true });
       return;
     }
-    const film = event.target.closest('[data-play-film]');
-    if (film) openPlayer(lineup.findIndex((item) => item.id === film.dataset.playFilm), 0);
+    const item = event.target.closest('[data-play-work]');
+    if (!item) return;
+    const id = item.dataset.playWork;
+    if (item.dataset.lineup === 'library') {
+      const visible = tiles.filter((tile) => !tile.hidden).map((tile) => tile.dataset.id);
+      const name = activeFilter === 'all' ? 'All work' : categoryLabel[activeFilter];
+      openPlayer(visible, Math.max(0, visible.indexOf(id)), { name });
+    } else {
+      openPlayer(highlightIds, highlightIds.indexOf(id), { name: 'Highlights' });
+    }
   });
 
   /* ---------- Header: mark the section you are in ---------- */
   const navLinks = $$('.bar nav a');
-  const sections = ['films', 'control', 'work', 'contact'].map((id) => document.getElementById(id));
+  const sections = ['highlights', 'library', 'control', 'work', 'contact'].map((id) => document.getElementById(id));
   let navQueued = false;
 
   function markSection() {

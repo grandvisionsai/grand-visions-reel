@@ -15,14 +15,15 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <a class="skip" href="#films">Skip to films</a>
+  <a class="skip" href="#highlights">Skip to the work</a>
 
   <header class="bar">
     <a class="wordmark" href="#top"><span>Grand</span> <span>Visions</span></a>
     <nav aria-label="Sections">
-      <a href="#films">Films</a>
-      <a href="#control">Control</a>
-      <a href="#work">Process</a>
+      <a href="#highlights">Highlights</a>
+      <a href="#library">All work</a>
+      <a class="nav-extra" href="#control">Control</a>
+      <a class="nav-extra" href="#work">Process</a>
     </nav>
     <a class="bar-cta" href="#contact">Hire me</a>
   </header>
@@ -32,9 +33,9 @@
       <div class="hero-head">
         <h1><span>Made with AI.</span> <span>Directed by me.</span></h1>
         <p>I’m Gen, a filmmaker in London. Short films, ads and anime, from the first shot list to the final sound mix.</p>
-        <button type="button" class="btn" data-play-reel="0">
+        <button type="button" class="btn" data-play-showreel="0">
           <svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0l12 7-12 7z"/></svg>
-          Play the showreel, 1:15
+          <span>Play the showreel, <span data-reel-total>4:34</span></span>
         </button>
       </div>
 
@@ -42,15 +43,18 @@
         <video id="hero-video" muted loop playsinline preload="metadata" poster="./assets/posters/hero-loop.jpg">
           <source src="./assets/videos/hero-loop.mp4" type="video/mp4">
         </video>
-        <button type="button" class="frame-hit" data-play-reel="0" aria-label="Play the showreel with sound"></button>
+        <button type="button" class="frame-hit" data-play-showreel="0" aria-label="Play the showreel with sound"></button>
       </div>
 
-      <div class="chapters">
-        <div class="chapters-head">
-          <span>In the reel</span>
-          <button type="button" class="link-btn" id="hero-pause">Pause the loop</button>
+      <div class="reel">
+        <div class="reel-head">
+          <p>The showreel, in order</p>
+          <div class="reel-actions">
+            <a class="link-btn" href="#library">Browse all work</a>
+            <button type="button" class="link-btn" id="hero-pause">Pause the loop</button>
+          </div>
         </div>
-        <ul id="chapter-list"></ul>
+        <ol id="reel-list"></ol>
       </div>
     </section>
 
@@ -58,7 +62,16 @@
       Every client has rated me 5 stars. Recent work includes ads and VFX for a major global YouTube channel and video for a web service launch.
     </p>
 
-    <div id="films"></div>
+    <div id="highlights"></div>
+
+    <section class="library" id="library" aria-labelledby="library-title">
+      <div class="library-head">
+        <h2 id="library-title">All work</h2>
+        <p class="library-count" id="library-count" aria-live="polite"></p>
+      </div>
+      <div class="filters" role="tablist" aria-label="Filter the work" id="filters"></div>
+      <div class="grid" id="library-grid"></div>
+    </section>
 
     <section class="control" id="control" aria-labelledby="control-title">
       <div class="control-head">
@@ -90,7 +103,7 @@
       </div>
 
       <p class="control-foot">
-        I posted this test on X from an account with 155 followers. It got 21,900 views and more bookmarks (359) than likes.
+        I posted this test on X from an account with under 200 followers. It got 21,900 views and more bookmarks (359) than likes.
         <a href="https://x.com/GrandVisionsAI/status/2096993565599490465" target="_blank" rel="noopener noreferrer">Read the post</a>
       </p>
     </section>
@@ -149,7 +162,7 @@
 
   <dialog class="player" id="player" aria-labelledby="player-title">
     <div class="player-bar">
-      <span id="player-count"></span>
+      <span id="player-count" aria-live="polite"></span>
       <button type="button" id="player-close">Close</button>
     </div>
     <div class="player-body">
