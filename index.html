@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grand Visions · AI filmmaker, London</title>
+  <meta name="description" content="Grand Visions: Gen, a London filmmaker making short films, ads and anime with AI. Showreel, films and contact.">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="googlebot" content="noindex, nofollow">
+  <meta name="theme-color" content="#ede9e1">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23e5481b'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Arial Narrow,Arial,sans-serif' font-weight='900' font-size='19' fill='%2315130f'%3EGV%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip" href="#films">Skip to films</a>
+
+  <header class="bar">
+    <a class="wordmark" href="#top"><span>Grand</span> <span>Visions</span></a>
+    <nav aria-label="Sections">
+      <a href="#films">Films</a>
+      <a href="#control">Control</a>
+      <a href="#work">Process</a>
+    </nav>
+    <a class="bar-cta" href="#contact">Hire me</a>
+  </header>
+
+  <main>
+    <section class="hero" id="top">
+      <div class="hero-head">
+        <h1><span>Made with AI.</span> <span>Directed by me.</span></h1>
+        <p>I’m Gen, a filmmaker in London. Short films, ads and anime, from the first shot list to the final sound mix.</p>
+        <button type="button" class="btn" data-play-reel="0">
+          <svg viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0l12 7-12 7z"/></svg>
+          Play the showreel, 1:15
+        </button>
+      </div>
+
+      <div class="hero-frame">
+        <video id="hero-video" muted loop playsinline preload="metadata" poster="./assets/posters/hero-loop.jpg">
+          <source src="./assets/videos/hero-loop.mp4" type="video/mp4">
+        </video>
+        <button type="button" class="frame-hit" data-play-reel="0" aria-label="Play the showreel with sound"></button>
+      </div>
+
+      <div class="chapters">
+        <div class="chapters-head">
+          <span>In the reel</span>
+          <button type="button" class="link-btn" id="hero-pause">Pause the loop</button>
+        </div>
+        <ul id="chapter-list"></ul>
+      </div>
+    </section>
+
+    <p class="proof">
+      Every client has rated me 5 stars. Recent work includes ads and VFX for a major global YouTube channel and video for a web service launch.
+    </p>
+
+    <div id="films"></div>
+
+    <section class="control" id="control" aria-labelledby="control-title">
+      <div class="control-head">
+        <h2 id="control-title">You get the camera move you asked for.</h2>
+        <p>I rough out the shot in Blender with simple shapes. The model follows my camera and timing. Drag across the frame to see both.</p>
+        <div class="switch" role="group" aria-label="Which blockout">
+          <button type="button" data-variant="simple" aria-pressed="true">Simple blockout</button>
+          <button type="button" data-variant="detailed" aria-pressed="false">Detailed blockout</button>
+        </div>
+      </div>
+
+      <div class="stage" id="stage">
+        <div class="wipe-labels" aria-hidden="true"><span>My blockout</span><span>Finished shot</span></div>
+
+        <div class="wipe" id="wipe">
+          <canvas id="wipe-canvas" width="1080" height="607" role="img" aria-label="Blender blockout and finished shot of a knight flying a dragon, split by a draggable divider"></canvas>
+          <span class="wipe-line" aria-hidden="true"><span class="wipe-grip"></span></span>
+          <input type="range" id="wipe-range" min="0" max="1000" value="500" aria-label="Move the divider between blockout and finished shot">
+        </div>
+
+        <div class="transport">
+          <button type="button" id="previs-play">Play</button>
+          <input type="range" id="previs-seek" min="0" max="1000" value="0" aria-label="Seek through the shot">
+          <span class="time" id="previs-time">0:00 / 0:30</span>
+          <button type="button" id="previs-sound" aria-pressed="false">Sound off</button>
+        </div>
+
+        <p class="stage-caption" id="previs-caption" aria-live="polite"></p>
+      </div>
+
+      <p class="control-foot">
+        I posted this test on X from an account with 155 followers. It got 21,900 views and more bookmarks (359) than likes.
+        <a href="https://x.com/GrandVisionsAI/status/2096993565599490465" target="_blank" rel="noopener noreferrer">Read the post</a>
+      </p>
+    </section>
+
+    <section class="work" id="work" aria-labelledby="work-title">
+      <h2 id="work-title">How a job runs</h2>
+      <ol class="steps">
+        <li><h3>Shot list</h3><p>Before generating anything I write the shots: lens, camera move, light, what the actor is doing and where the cut lands.</p></li>
+        <li><h3>Blockout</h3><p>Where the camera move matters, I build it in Blender first, so you can agree the motion before the final look.</p></li>
+        <li><h3>Generation</h3><p>I pick the model for the shot. Seedance 2.5 for action, anime and effects. Wan 3.0 for faces and dialogue.</p></li>
+        <li><h3>Sound and finish</h3><p>Edit, foley, music, loudness and a 1080p delivery.</p></li>
+      </ol>
+
+      <div class="work-split">
+        <div>
+          <h3 class="sub">What I make</h3>
+          <ul class="makes">
+            <li>Product and launch ads</li>
+            <li>YouTube openers and VFX shots</li>
+            <li>Anime sequences, 2D and 3D</li>
+            <li>Short films and dialogue scenes</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="sub">Client work</h3>
+          <ul class="clients">
+            <li>
+              <strong>A major global YouTube channel</strong>
+              <span>Short video ad and VFX, 2026</span>
+              <em role="img" aria-label="Rated 5 stars">★★★★★</em>
+            </li>
+            <li>
+              <strong>A new web service launch</strong>
+              <span>Commercial and promo video, 2026</span>
+              <em role="img" aria-label="Rated 5 stars">★★★★★</em>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">Tell me what you’re making.</h2>
+      <p>Send me what it’s for, how long it needs to be and when you need it.</p>
+      <a class="mail" href="mailto:grandvisionsai94@gmail.com">grandvisionsai94<wbr>@gmail.com</a>
+      <div class="contact-links">
+        <button type="button" id="copy-email" data-email="grandvisionsai94@gmail.com">Copy address</button>
+        <a href="https://x.com/GrandVisionsAI" target="_blank" rel="noopener noreferrer">@GrandVisionsAI on X</a>
+      </div>
+      <footer>
+        <span>Grand Visions, London</span>
+        <span>© 2026</span>
+      </footer>
+    </section>
+  </main>
+
+  <dialog class="player" id="player" aria-labelledby="player-title">
+    <div class="player-bar">
+      <span id="player-count"></span>
+      <button type="button" id="player-close">Close</button>
+    </div>
+    <div class="player-body">
+      <div class="player-stage">
+        <video id="player-video" controls playsinline preload="auto"></video>
+        <div class="player-chapters" id="player-chapters" hidden></div>
+      </div>
+      <aside class="player-notes">
+        <h2 id="player-title"></h2>
+        <p class="player-meta" id="player-meta"></p>
+        <p id="player-desc"></p>
+        <p id="player-craft"></p>
+        <p id="player-audio"></p>
+        <a class="btn" href="#contact" id="player-hire">Ask for something like this</a>
+      </aside>
+    </div>
+    <div class="player-nav">
+      <button type="button" id="player-prev"><span>Previous</span><strong></strong></button>
+      <button type="button" id="player-next"><span>Next</span><strong></strong></button>
+    </div>
+  </dialog>
+
+  <script defer src="./data/portfolio.js"></script>
+  <script defer src="./app.js"></script>
+</body>
+</html>
